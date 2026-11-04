@@ -1,18 +1,18 @@
 /* 
    Acrosil Products Pvt. Ltd. - Redesign Stylesheet
    Color Palette derived from original brand:
-   Primary Maroon: #9E1B32
-   Dark Maroon: #733236 / #7D1728
+   Primary Maroon: #733236
+   Dark Maroon: #733236 / #542427
    Accent Gold / Yellow: #F5A623 / #FFC107
    Dark Neutral: #1E2229
    Light Neutral: #F8F9FA
 */
 
 :root {
-    --primary-maroon: #7c1730;
-    --primary-brand: #7c1730;
-    --primary-dark: #5c1123;
-    --primary-hover: #961c3b;
+    --primary-maroon: #733236;
+    --primary-brand: #733236;
+    --primary-dark: #4d2224;
+    --primary-hover: #8a3c40;
     --accent-gold: #D97706;
     --accent-yellow: #F59E0B;
     --text-dark: #222222;
@@ -340,7 +340,7 @@ img {
 
 /* Hero Section */
 .hero {
-    background: linear-gradient(135deg, #1E2229 0%, #341217 100%);
+    background: linear-gradient(135deg, #1A1D24 0%, #3B1B1E 50%, #733236 100%);
     color: var(--bg-white);
     padding: 100px 0 120px 0;
     position: relative;
@@ -354,7 +354,7 @@ img {
     right: 0;
     width: 50%;
     height: 100%;
-    background: radial-gradient(circle, rgba(158, 27, 50, 0.3) 0%, rgba(0,0,0,0) 70%);
+    background: radial-gradient(circle, rgba(115, 50, 54, 0.45) 0%, rgba(0,0,0,0) 70%);
     pointer-events: none;
 }
 
@@ -705,7 +705,7 @@ img {
 .product-card:hover {
     transform: translateY(-6px);
     box-shadow: var(--shadow-md);
-    border-color: rgba(158, 27, 50, 0.3);
+    border-color: rgba(115, 50, 54, 0.45);
 }
 
 .product-img {
@@ -1107,7 +1107,7 @@ img {
     }
 }
 
-/* PDF Catalogue Button (Matching Brand Red #9E1B32) */
+/* PDF Catalogue Button (Matching Brand Red #733236) */
 .btn-catalogue-pdf {
     background-color: var(--primary-maroon);
     color: #ffffff !important;
@@ -1119,7 +1119,7 @@ img {
     align-items: center;
     gap: 10px;
     border: 1px solid rgba(255, 255, 255, 0.2);
-    box-shadow: 0 4px 12px rgba(158, 27, 50, 0.3);
+    box-shadow: 0 4px 12px rgba(115, 50, 54, 0.45);
     transition: var(--transition);
     text-decoration: none;
 }
@@ -1157,7 +1157,7 @@ img {
 .tab-btn.active {
     background: var(--primary-maroon);
     color: white;
-    box-shadow: 0 4px 15px rgba(158, 27, 50, 0.3);
+    box-shadow: 0 4px 15px rgba(115, 50, 54, 0.45);
 }
 
 .btn-primary {
@@ -1401,10 +1401,10 @@ img {
    ========================================================================== */
 
 :root {
-    --primary-maroon: #7c1730;
-    --primary-brand: #7c1730;
-    --primary-dark: #5c1123;
-    --primary-hover: #961c3b;
+    --primary-maroon: #733236;
+    --primary-brand: #733236;
+    --primary-dark: #4d2224;
+    --primary-hover: #8a3c40;
     --accent-gold: #D97706;
     --accent-yellow: #F59E0B;
     --text-dark: #222222;
@@ -1675,7 +1675,7 @@ img {
 
 /* Export Capability Banner */
 .export-banner-card {
-    background: linear-gradient(135deg, #1E2229 0%, #733236 55%, #9E1B32 100%);
+    background: linear-gradient(135deg, #1E2229 0%, #733236 55%, #733236 100%);
     border-radius: 16px;
     padding: 32px 40px;
     color: #ffffff;
