@@ -292,17 +292,54 @@ document.addEventListener('DOMContentLoaded', () => {
                 submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Submitting Request...';
             }
 
-            // Send via background fetch
+            // Send via background fetch and handle static hosting cleanly (no fake success)
             const formData = new FormData(form);
+            const escHtml = (s) => String(s || '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+            const company = formData.get('company') || '';
+            const country = formData.get('country') || '';
+            const phone = formData.get('phone') || '';
+            const material = formData.get('material') || '';
+            const quantity = formData.get('quantity') || '';
+            const application = formData.get('application') || '';
+            const extraMsg = formData.get('message') || '';
+
+            const isExport = country && !/^india$/i.test(country.trim());
+            const targetPhone = isExport ? '919892767126' : '919967605608';
+            const targetEmail = isExport ? 'acrosilexports@rediffmail.com' : 'acrosil@rediffmail.com';
+            const enquiryLabel = isExport ? 'Export' : 'Domestic';
+
+            const summaryLines = [
+                'Hello Acrosil Products, I would like to request a quote:',
+                name ? 'Contact: ' + name : '',
+                company ? 'Company: ' + company : '',
+                country ? 'Country: ' + country : '',
+                phone ? 'Phone: ' + phone : '',
+                email ? 'Email: ' + email : '',
+                product ? 'Product: ' + product : '',
+                material ? 'Material: ' + material : '',
+                quantity ? 'Quantity: ' + quantity : '',
+                application ? 'Application: ' + application : '',
+                extraMsg ? 'Details: ' + extraMsg : ''
+            ].filter(Boolean).join('\n');
+
+            const waUrl = 'https://wa.me/' + targetPhone + '?text=' + encodeURIComponent(summaryLines);
+            const mailSubject = 'RFQ: ' + (product || 'General Inquiry') + (company ? ' - ' + company : '');
+            const mailUrl = 'mailto:' + targetEmail + '?subject=' + encodeURIComponent(mailSubject) + '&body=' + encodeURIComponent(summaryLines);
+
             fetch(form.action || 'send_inquiry.php', {
                 method: 'POST',
                 headers: { 'X-Requested-With': 'XMLHttpRequest' },
                 body: formData
-            }).then(res => res.json()).catch(() => {}).finally(() => {
-                if (submitBtn) {
-                    submitBtn.disabled = false;
-                    submitBtn.innerHTML = origBtnHtml;
-                }
+            })
+            .then(async res => {
+                if (!res.ok) throw new Error('HTTP ' + res.status);
+                const ct = res.headers.get('content-type') || '';
+                if (!ct.includes('application/json')) throw new Error('Non-JSON response');
+                const data = await res.json();
+                if (!data || data.status !== 'success') throw new Error('Submit failed');
+                return data;
+            })
+            .then(() => {
                 if (statusMsg) {
                     statusMsg.style.display = 'block';
                     statusMsg.style.color = '#10B981';
@@ -310,7 +347,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     statusMsg.style.padding = '10px 14px';
                     statusMsg.style.borderRadius = '6px';
                     statusMsg.style.border = '1px solid rgba(16, 185, 129, 0.3)';
-                    statusMsg.innerHTML = '<i class="fa-solid fa-circle-check"></i> <strong>Thank you' + (name ? ', ' + name : '') + '!</strong> Your RFQ for "' + product + '" has been received. Our engineering team will contact you shortly.';
+                    statusMsg.innerHTML = '<i class="fa-solid fa-circle-check"></i> <strong>Thank you' + (name ? ', ' + escHtml(name) : '') + '!</strong> Your RFQ for "' + escHtml(product) + '" has been received. Our engineering team will contact you shortly.';
                 } else {
                     alert('✅ Thank you' + (name ? ', ' + name : '') + '! Your RFQ for "' + product + '" has been submitted successfully.');
                 }
@@ -318,6 +355,32 @@ document.addEventListener('DOMContentLoaded', () => {
                 setTimeout(() => {
                     if (window.closeQuoteDrawer) window.closeQuoteDrawer();
                 }, 2500);
+            })
+            .catch(() => {
+                const fallbackHtml = '<div style="text-align:left; line-height:1.5;">' +
+                    '<div style="font-weight:700; margin-bottom:6px;"><i class="fa-solid fa-circle-info"></i> Complete your ' + enquiryLabel + ' RFQ directly:</div>' +
+                    '<div style="font-size:0.82rem; margin-bottom:8px;">Direct server mail is unavailable here, so please send your pre-filled inquiry via WhatsApp or Email (attach any drawing directly):</div>' +
+                    '<div style="display:flex; flex-wrap:wrap; gap:8px;">' +
+                    '<a href="' + waUrl + '" target="_blank" rel="noopener noreferrer" style="display:inline-flex; align-items:center; gap:5px; padding:6px 12px; border-radius:6px; background:#25D366; color:#ffffff; text-decoration:none; font-weight:700; font-size:0.82rem;"><i class="fa-brands fa-whatsapp"></i> Send on WhatsApp</a>' +
+                    '<a href="' + mailUrl + '" style="display:inline-flex; align-items:center; gap:5px; padding:6px 12px; border-radius:6px; background:#733236; color:#ffffff; text-decoration:none; font-weight:700; font-size:0.82rem;"><i class="fa-solid fa-envelope"></i> Send via Email</a>' +
+                    '</div></div>';
+                if (statusMsg) {
+                    statusMsg.style.display = 'block';
+                    statusMsg.style.color = '#92400e';
+                    statusMsg.style.background = '#fffbeb';
+                    statusMsg.style.padding = '12px 14px';
+                    statusMsg.style.borderRadius = '6px';
+                    statusMsg.style.border = '1px solid #fcd34d';
+                    statusMsg.innerHTML = fallbackHtml;
+                } else {
+                    window.open(waUrl, '_blank', 'noopener,noreferrer');
+                }
+            })
+            .finally(() => {
+                if (submitBtn) {
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = origBtnHtml;
+                }
             });
         });
     });
@@ -356,7 +419,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 const easeOutQuad = 1 - (1 - progress) * (1 - progress);
                 count = Math.floor(easeOutQuad * target);
                 
-                counter.innerText = (is(count) ? target : count) + suffix;
+                counter.innerText = (isNaN(count) ? target : count) + suffix;
 
                 if (progress < 1) {
                     requestAnimationFrame(updateCounter);
@@ -365,10 +428,6 @@ document.addEventListener('DOMContentLoaded', () => {
                     counter.classList.add('counter-pop');
                 }
             };
-
-            requestAnimationFrame(updateCounter);
-        });
-    };
 
             requestAnimationFrame(updateCounter);
         });
